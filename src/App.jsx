@@ -310,7 +310,81 @@ function CalendarPanel({ task, onClose, isDark }) {
   );
 }
 
-export default function SignalApp() {
+const CORRECT_PASSWORD = "signal2024";
+
+const passwordStyles = `
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap');
+  .pw-screen {
+    min-height: 100vh; background: #0e0f11;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Sora', sans-serif; padding: 2rem;
+  }
+  .pw-box { width: 100%; max-width: 400px; text-align: center; }
+  .pw-logo { font-size: 3rem; font-weight: 700; color: #EF9F27; letter-spacing: -0.04em; margin-bottom: 0.4rem; }
+  .pw-sub { font-size: 0.88rem; color: #888780; margin-bottom: 2.5rem; font-weight: 300; }
+  .pw-label { font-family: 'Space Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: #5a5855; margin-bottom: 0.5rem; text-align: left; }
+  .pw-input {
+    width: 100%; background: #1a1b1e; border: 1px solid #2e2e30;
+    border-radius: 10px; padding: 0.85rem 1rem; font-size: 1rem;
+    font-family: 'Sora', sans-serif; color: #e8e6e0; outline: none;
+    transition: border-color 0.2s; margin-bottom: 0.75rem;
+    text-align: center; letter-spacing: 0.1em; box-sizing: border-box;
+  }
+  .pw-input::placeholder { color: #3e3e40; letter-spacing: 0; }
+  .pw-input:focus { border-color: #EF9F27; }
+  .pw-input.error { border-color: #C0392B; }
+  .pw-btn {
+    width: 100%; background: #EF9F27; color: #0e0f11; border: none;
+    border-radius: 10px; padding: 0.9rem; font-size: 1rem; font-weight: 700;
+    font-family: 'Sora', sans-serif; cursor: pointer; transition: all 0.15s;
+  }
+  .pw-btn:hover { background: #FAC775; }
+  .pw-btn:active { transform: scale(0.98); }
+  .pw-error { margin-top: 0.75rem; font-size: 0.82rem; color: #F7C1C1; background: #501313; border: 1px solid #A32D2D; border-radius: 8px; padding: 0.6rem 1rem; }
+`;
+
+function PasswordGate({ onUnlock }) {
+  const [pw, setPw] = useState("");
+  const [error, setError] = useState(false);
+
+  const attempt = () => {
+    if (pw === CORRECT_PASSWORD) {
+      onUnlock();
+    } else {
+      setError(true);
+      setPw("");
+    }
+  };
+
+  const onKey = (e) => { if (e.key === "Enter") attempt(); };
+
+  return (
+    <>
+      <style>{passwordStyles}</style>
+      <div className="pw-screen">
+        <div className="pw-box">
+          <div className="pw-logo">Signal</div>
+          <div className="pw-sub">Enter your password to continue</div>
+          <div className="pw-label">// Password</div>
+          <input
+            className={`pw-input${error ? " error" : ""}`}
+            type="password"
+            placeholder="••••••••••"
+            value={pw}
+            onChange={(e) => { setPw(e.target.value); setError(false); }}
+            onKeyDown={onKey}
+            autoFocus
+          />
+          <button className="pw-btn" onClick={attempt}>Enter →</button>
+          {error && <div className="pw-error">Incorrect password. Try again.</div>}
+        </div>
+      </div>
+    </>
+  );
+}
+
+function SignalAppInner() {
+
   const [isDark, setIsDark] = useState(true);
   const [role, setRole] = useState("");
   const [canDelegate, setCanDelegate] = useState(true);
@@ -639,4 +713,10 @@ export default function SignalApp() {
       </div>
     </>
   );
+}
+
+export default function SignalApp() {
+  const [unlocked, setUnlocked] = useState(false);
+  if (!unlocked) return <PasswordGate onUnlock={() => setUnlocked(true)} />;
+  return <SignalAppInner />;
 }
