@@ -310,7 +310,7 @@ function CalendarPanel({ task, onClose, isDark }) {
   );
 }
 
-const CORRECT_PASSWORD = "signal2024";
+const CORRECT_PASSWORD = "gridauto123";
 
 const passwordStyles = `
   @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600;700&display=swap');
